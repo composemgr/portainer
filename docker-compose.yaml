@@ -1,0 +1,34 @@
+# nginx proxy address - http://172.17.0.1:59047
+
+
+x-logging: &default-logging
+  options:
+    max-size: '5m'
+    max-file: '1'
+  driver: json-file
+
+
+name: portainer
+    logging: *default-logging
+    environment:
+      TZ: ${TZ:-America/New_York}
+
+  portainer:
+    image: 'portainerci/portainer-ce'
+    container_name: portainer
+    restart: always
+    pull_policy: always
+    volumes:
+      - './rootfs/data/portainer:/data'
+      - './rootfs/config/portainer:/config'
+      - '/var/run/docker.sock:/var/run/docker.sock'
+    ports:
+      - '172.17.0.1:59046:8000'
+      - '172.17.0.1:59047:9000'
+    networks:
+      - portainer
+
+networks:
+  portainer:
+    name: portainer
+    external: false
