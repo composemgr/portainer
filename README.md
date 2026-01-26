@@ -14,7 +14,7 @@ Portainer is a lightweight management UI which allows you to easily manage your 
 
 ### Using curl
 ```shell
-curl -q -LSsf "https://raw.githubusercontent.com/composemgr/portainer/main/docker-compose.yaml" | docker compose -f - up -d
+curl -q -LSsf "https://raw.githubusercontent.com/composemgr/portainer/main/docker-compose.yaml" -o compose.yml
 ```
 
 ### Using git
