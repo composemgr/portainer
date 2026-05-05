@@ -54,7 +54,7 @@ On first access, you'll be prompted to:
 
 ## 📂 Volumes
 
-- `./rootfs/data/portainer` - Portainer data (users, settings, configurations)
+- `./volumes/data/portainer` - Portainer data (users, settings, configurations)
 - `/var/run/docker.sock` - Docker socket (mounted read-only for security)
 
 ## 🔐 Security
@@ -107,7 +107,7 @@ docker compose pull && docker compose up -d
 docker compose down
 
 # Reset password
-docker run --rm -v $(pwd)/rootfs/data/portainer:/data portainer/helper-reset-password
+docker run --rm -v $(pwd)/volumes/data/portainer:/data portainer/helper-reset-password
 
 # Restart
 docker compose up -d
@@ -118,7 +118,7 @@ docker compose up -d
 ### Backup
 ```shell
 # Backup all Portainer data
-tar -czf portainer-backup-$(date +%Y%m%d).tar.gz rootfs/data/portainer
+tar -czf portainer-backup-$(date +%Y%m%d).tar.gz volumes/data/portainer
 ```
 
 ### Restore
@@ -157,7 +157,7 @@ ls -la /var/run/docker.sock
 ```shell
 # Use helper tool to reset
 docker compose down
-docker run --rm -v $(pwd)/rootfs/data/portainer:/data portainer/helper-reset-password
+docker run --rm -v $(pwd)/volumes/data/portainer:/data portainer/helper-reset-password
 docker compose up -d
 ```
 
