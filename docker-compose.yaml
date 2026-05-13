@@ -9,18 +9,18 @@ x-logging: &default-logging
 
 
 name: portainer
+services:
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    hostname: ${BASE_HOST_NAME:-$HOSTNAME}
+    restart: always
+    pull_policy: always
     logging: *default-logging
     environment:
       TZ: ${TZ:-America/New_York}
-
-  portainer:
-    image: 'portainerci/portainer-ce'
-    container_name: portainer
-    restart: always
-    pull_policy: always
     volumes:
       - './volumes/data/portainer:/data'
-      - './volumes/config/portainer:/config'
       - '/var/run/docker.sock:/var/run/docker.sock'
     ports:
       - '172.17.0.1:59046:8000'
