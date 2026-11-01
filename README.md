@@ -21,7 +21,8 @@ curl -q -LSsf "https://raw.githubusercontent.com/composemgr/portainer/main/docke
 ```shell
 git clone "https://github.com/composemgr/portainer" ~/.local/srv/docker/portainer
 cd ~/.local/srv/docker/portainer
-docker compose up -d
+cp default.env .env
+docker compose --env-file .env up -d
 ```
 
 ### Using composemgr
@@ -35,27 +36,52 @@ composemgr install portainer
 
 ```shell
 TZ=America/New_York
-BASE_HOST_NAME=${HOSTNAME}
+BASE_HOST_NAME=portainer.example.com
 ```
 
-### First-Time Setup
+See `docker-compose.yaml` for complete list of configurable options.
 
-On first access, you'll be prompted to:
-1. Create an admin account (username + password)
-2. Choose to manage local Docker or connect to remote environments
-3. Select features to enable
+### Environment Files
 
-**Important**: Complete setup within 5 minutes or restart the container.
+`default.env.sample` holds the full set of variables and is copied to `.env`
+before starting the stack:
+
+```bash
+cp default.env .env
+docker compose --env-file .env up -d
+```
+
+`app.env.sample` holds the app-specific overrides and is copied to `app.env`:
+
+```bash
+cp app.env.sample app.env
+```
+
+`composemgr up` applies `app.env` and `default.env` automatically. Raw
+`docker compose` commands need `--env-file .env` to pick up the same values.
+
+### Reverse Proxy
+
+Three standalone compose files ship in this repo:
+
+| File | Use |
+|------|-----|
+| `docker-compose.yaml` | Default, published on `172.17.0.1:64310` |
+| `docker-compose.traefik.yaml` | Behind an existing external `traefik` network |
+| `docker-compose.tunnel.yaml` | Behind an existing external `cloudflare` tunnel network |
+
+```bash
+docker compose -f docker-compose.traefik.yaml --env-file .env up -d
+```
 
 ## 🌐 Access
 
-- **Web Interface**: http://172.17.0.1:59047
+- **Web Interface**: http://172.17.0.1:64310
 - **Edge Agent**: Port 8000 (for remote Docker management)
 
 ## 📂 Volumes
 
-- `./volumes/data/portainer` - Portainer data (users, settings, configurations)
-- `/var/run/docker.sock` - Docker socket (mounted read-only for security)
+- `./volumes/data/portainer` - Data storage
 
 ## 🔐 Security
 
@@ -81,36 +107,36 @@ On first access, you'll be prompted to:
 ## 🔍 Logging
 
 ```shell
-docker compose logs -f app
+docker compose --env-file .env logs -f app
 ```
 
 ## 🛠️ Management
 
 ### Start services
 ```shell
-docker compose up -d
+docker compose --env-file .env up -d
 ```
 
 ### Stop services
 ```shell
-docker compose down
+docker compose --env-file .env down
 ```
 
 ### Update Portainer
 ```shell
-docker compose pull && docker compose up -d
+docker compose pull && docker compose --env-file .env up -d
 ```
 
 ### Reset admin password
 ```shell
 # Stop container
-docker compose down
+docker compose --env-file .env down
 
 # Reset password
 docker run --rm -v $(pwd)/volumes/data/portainer:/data portainer/helper-reset-password
 
 # Restart
-docker compose up -d
+docker compose --env-file .env up -d
 ```
 
 ## 🔄 Backup & Restore
@@ -124,9 +150,9 @@ tar -czf portainer-backup-$(date +%Y%m%d).tar.gz volumes/data/portainer
 ### Restore
 ```shell
 # Restore from backup
-docker compose down
+docker compose --env-file .env down
 tar -xzf portainer-backup-YYYYMMDD.tar.gz
-docker compose up -d
+docker compose --env-file .env up -d
 ```
 
 ## 📋 Requirements
@@ -141,7 +167,7 @@ docker compose up -d
 ### Cannot create admin account (timeout)
 ```shell
 # Restart container to reset 5-minute timer
-docker compose restart app
+docker compose --env-file .env restart app
 ```
 
 ### Cannot connect to Docker
@@ -156,9 +182,9 @@ ls -la /var/run/docker.sock
 ### Forgot admin password
 ```shell
 # Use helper tool to reset
-docker compose down
+docker compose --env-file .env down
 docker run --rm -v $(pwd)/volumes/data/portainer:/data portainer/helper-reset-password
-docker compose up -d
+docker compose --env-file .env up -d
 ```
 
 ## 🤝 Author
